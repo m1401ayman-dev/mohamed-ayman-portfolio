@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#09131f"/><stop offset="1" stop-color="#122947"/></linearGradient>
+ <radialGradient id="h1"><stop stop-color="#f2a93b" stop-opacity=".65"/><stop offset="1" stop-color="#f2a93b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="h2"><stop stop-color="#4fd8e0" stop-opacity=".62"/><stop offset="1" stop-color="#4fd8e0" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#5c8ac4" stroke-opacity=".12"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<rect x="55" y="45" width="1490" height="810" rx="24" fill="#0d1b2b" stroke="#345270"/>
+<rect x="55" y="45" width="1490" height="82" rx="24" fill="#101f33"/><circle cx="94" cy="86" r="20" fill="none" stroke="#f2a93b" stroke-width="3"/><path d="M84 86h20M94 76v20" stroke="#f2a93b" stroke-width="2"/>
+<text x="130" y="82" fill="#edf4ff" font-size="25" font-family="Arial" font-weight="700">HVAC Air Distribution Simulator Pro</text><text x="130" y="105" fill="#91a7c2" font-size="13" font-family="monospace">MOHAMED AYMAN ENGINEERING · PRELIMINARY DESIGN TOOL</text>
+<rect x="82" y="158" width="360" height="660" rx="16" fill="#101f33" stroke="#294765"/>
+<text x="110" y="202" fill="#f2a93b" font-size="14" font-family="monospace" font-weight="700">ROOM & DESIGN INPUTS</text>
+<g fill="#0b1420" stroke="#294765"><rect x="110" y="230" width="132" height="48" rx="7"/><rect x="260" y="230" width="150" height="48" rx="7"/><rect x="110" y="302" width="300" height="48" rx="7"/><rect x="110" y="374" width="300" height="48" rx="7"/><rect x="110" y="446" width="300" height="48" rx="7"/></g>
+<g fill="#8ea5bf" font-size="12" font-family="monospace"><text x="110" y="221">LENGTH</text><text x="260" y="221">WIDTH</text><text x="110" y="293">AIRFLOW MODE</text><text x="110" y="365">OUTLET TYPE</text><text x="110" y="437">CUSTOM LAYOUT</text></g>
+<rect x="110" y="530" width="300" height="75" rx="8" fill="#0c1724" stroke="#4fd8e0" stroke-opacity=".5"/><text x="132" y="560" fill="#4fd8e0" font-size="13" font-family="monospace">SUPPLY / RETURN BALANCE</text><text x="132" y="586" fill="#edf4ff" font-size="24" font-family="Arial" font-weight="700">+5.0%</text>
+<rect x="470" y="158" width="1045" height="660" rx="16" fill="#0a1624" stroke="#294765"/>
+<text x="500" y="200" fill="#f2a93b" font-size="14" font-family="monospace" font-weight="700">OCCUPIED-ZONE VELOCITY FIELD · 2D</text>
+<rect x="535" y="235" width="890" height="500" fill="#0b1725" stroke="#5c8ac4" stroke-width="3"/>
+<ellipse cx="750" cy="430" rx="220" ry="170" fill="url(#h1)"/><ellipse cx="1040" cy="450" rx="250" ry="190" fill="url(#h2)"/><ellipse cx="1240" cy="365" rx="140" ry="110" fill="url(#h1)" opacity=".7"/>
+<g stroke="#4fd8e0" fill="#101f33" stroke-width="3"><rect x="690" y="360" width="28" height="28"/><rect x="960" y="390" width="28" height="28"/><rect x="1180" y="310" width="28" height="28"/></g>
+<g stroke="#f2a93b" stroke-width="2" marker-end="url(#a)"><path d="M704 374l-80-55"/><path d="M704 374l85-62"/><path d="M974 404l-92 0"/><path d="M974 404l98 0"/><path d="M1194 324l0 110"/></g>
+<g fill="#90a4c2" font-size="12" font-family="monospace"><text x="535" y="770">Velocity legend: 0.15 — 0.25 — 0.50 — 0.75 m/s</text><text x="1170" y="770">PRELIMINARY · NOT CFD</text></g>
+</svg>

@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { SITE } from '@/data/site'
 import type { Project } from '@/types/project'
+import { placeLabel } from '@/lib/utils'
 
 /** Person + ProfilePage schema — injected in root layout */
 export function PersonSchema() {
@@ -13,6 +16,7 @@ export function PersonSchema() {
       jobTitle: 'HVAC BIM Engineer | BIM Coordination | VRV Engineering',
       description: SITE.description,
       url: SITE.url,
+      ...(existsSync(path.join(process.cwd(), 'public', 'images', 'about', 'portrait.jpg')) ? { image: `${SITE.url}/images/about/portrait.jpg` } : {}),
       email: SITE.email,
       telephone: SITE.phone,
       sameAs: [
@@ -26,6 +30,7 @@ export function PersonSchema() {
         addressLocality: 'Cairo',
         addressCountry: 'EG',
       },
+      areaServed: ['Egypt', 'Saudi Arabia', 'Qatar', 'United Arab Emirates', 'United States'],
       knowsAbout: [
         'HVAC Engineering',
         'BIM Coordination',
@@ -67,7 +72,7 @@ export function ProjectSchema({ project }: { project: Project }) {
     dateCreated: project.meta.year.slice(0, 4),
     locationCreated: {
       '@type': 'Place',
-      name: `${project.meta.location}, ${project.meta.country}`,
+      name: placeLabel(project.meta),
     },
   }
 

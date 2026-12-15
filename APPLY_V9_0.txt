@@ -1,0 +1,8 @@
+V9.0 overlay — apply on top of extracted v8.8 + v8.9 changes.
+1. Copy these files over the project (same paths).
+2. Delete: public/images/projects/demerdash-hospital/clash-review-01.png and clash-review-02.png (replaced by .webp),
+   and public/files/Mohamed_Ayman_CV_OnePage.pdf + Mohamed_Ayman_CV_Full_Professional.pdf (replaced by Mohamed_Ayman_CV_2026.pdf).
+3. Move these folders OUT of the project (e.g. to "..\atlas-extras\"): docs\, source-assets\, brand-exploration\
+   They are not used by the site; they only make the repo/zip bigger.
+   (Only scripts/crop-demerdash-release.mjs reads source-assets\demerdash, so point it at the new place if you ever rerun it.)
+4. npm ci && npm run build

@@ -1,56 +1,73 @@
+'use client'
+
+import Image from 'next/image'
 import Link from 'next/link'
-import { Section } from '@/components/ui/Section'
-import { Reveal } from '@/components/ui/Reveal'
+import { useEffect, useRef, useState } from 'react'
 import { SERVICES } from '@/data/services'
 
+// One strong real image per service (project sheets and views).
+const VISUALS: Record<string, { src: string; position?: string }> = {
+  'hvac-bim-modeling': { src: '/images/projects/capital-med/hvac-bs1.jpg' },
+  'bim-coordination-clash-detection': { src: '/images/projects/demerdash-hospital/release/viewport.webp', position: '50% 46%' },
+  'hvac-system-design': { src: '/images/projects/tmg-sales-center/hvac-master-plan.jpg' },
+  'shop-drawings-ifc': { src: '/images/projects/sana-business-park/valve-room-sections.jpg' },
+  'chilled-heating-water': { src: '/images/projects/capital-med/chw-hw-bs1.jpg' },
+  'vrv-vrf-design': { src: '/images/projects/midlane/vrv-roof.jpg' },
+  'revit-family-creation': { src: '/images/projects/kaitech-fire-pump-training/bim-detail.jpg' },
+  'technical-review-consulting': { src: '/images/projects/helio-square/b05-ground.jpg' },
+}
+
+/** Calm on purpose: a big line, the service names, and one image that follows the pointer. */
 export function ServicesPreview() {
-  const topServices = SERVICES.slice(0, 4)
-
+  const [active, setActive] = useState(0)
+  // The panel images sit stacked and clipped, which browsers treat as not visible, so lazy loading never fetched them (only 1 of 8 loaded).
+  // Once the section is within about one screen, mount all of them so the first hover never shows an empty frame.
+  const [armed, setArmed] = useState(false)
+  const root = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setArmed(true); io.disconnect() } }, { rootMargin: '900px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
-    <Section id="services-preview" bg="black">
-      <Reveal>
-        <div className="mb-14 flex flex-col justify-between gap-9 lg:mb-16 lg:flex-row lg:items-end">
-          <div>
-            <div className="eyebrow">Services</div>
-            <h2 className="sec-heading mb-6">
-              What I <em>deliver</em>
-            </h2>
-            <p className="body-copy max-w-[660px]">
-              End-to-end engineering services — from first load calculation to contractor-ready documentation and
-              zero-clash BIM models.
-            </p>
+    <section ref={root} id="services" className="paper-space px-5 py-28 sm:px-8 lg:px-12 lg:py-40">
+      <div className="mx-auto max-w-[1600px]">
+        <h2 className="text-[clamp(3.4rem,9.6vw,11.5rem)] font-semibold uppercase leading-[.86] tracking-[-.06em] text-ink">What I deliver</h2>
+        <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)] lg:gap-20">
+          <ul className="border-t border-ink/[.2]">
+            {SERVICES.map((service, i) => (
+              <li key={service.slug} className="border-b border-ink/[.16]">
+                <Link
+                  href={`/services/${service.slug}`}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  data-cursor-label="Service"
+                  className={`block py-4 text-[clamp(1.7rem,3.4vw,4.2rem)] font-medium leading-[1.04] tracking-[-.045em] transition-all duration-500 ease-out lg:py-5 ${i === active ? 'translate-x-3 text-ink' : 'text-ink/[.58] hover:text-ink'}`}
+                >
+                  {service.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden lg:block">
+            <div className="sticky top-28 max-h-[calc(100svh-9rem)]">
+              <div className="relative aspect-[7/5] w-full overflow-hidden bg-white">
+                {SERVICES.map((service, i) => {
+                  const v = VISUALS[service.slug]
+                  if (!v || (!armed && i !== active)) return null
+                  return (
+                    <div key={service.slug} aria-hidden={i !== active} className="absolute inset-0 transition-[clip-path] duration-[800ms] ease-[cubic-bezier(.16,1,.3,1)]" style={{ clipPath: i === active ? 'inset(0 0 0 0)' : 'inset(0 100% 0 0)' }}>
+                      <Image src={v.src} alt="" fill sizes="34vw" className="object-cover" style={{ objectPosition: v.position ?? '50% 50%' }} />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
           </div>
-          <Link href="/services" className="text-link shrink-0">
-            View All Services
-          </Link>
         </div>
-      </Reveal>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-        {topServices.map((svc, i) => (
-          <Reveal key={svc.slug} delay={(i % 4) * 0.06}>
-            <Link href={`/services/${svc.slug}`} className="premium-card group block h-full bg-black p-8 sm:p-9 lg:p-10">
-              <div className="absolute left-0 top-0 h-0.5 w-full origin-left scale-x-0 bg-gradient-to-r from-gold via-gold2 to-transparent transition-transform duration-500 group-hover:scale-x-100" />
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center border border-white/[0.09] bg-white/[0.025] text-2xl transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold/[0.38] group-hover:bg-gold/[0.07]">
-                  {svc.icon}
-                </span>
-                <span className="font-syne text-[3.4rem] font-extrabold leading-none tracking-[-0.08em] text-white/[0.055]">
-                  {svc.number}
-                </span>
-              </div>
-              <h3 className="mb-3.5 font-syne text-[1.08rem] font-bold leading-tight tracking-[-0.035em] text-white">
-                {svc.title}
-              </h3>
-              <p className="text-[0.82rem] leading-[1.8] text-white/[0.42]">{svc.description}</p>
-              <div className="mt-8 flex items-center gap-3 text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-gold opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
-                Learn more
-                <span className="h-px w-8 bg-gold/[0.52]" />
-              </div>
-            </Link>
-          </Reveal>
-        ))}
       </div>
-    </Section>
+    </section>
   )
 }

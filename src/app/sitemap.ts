@@ -11,8 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/about`, lastModified: new Date(), priority: 0.8, changeFrequency: 'monthly' as const },
     { url: `${base}/projects`, lastModified: new Date(), priority: 0.9, changeFrequency: 'weekly' as const },
     { url: `${base}/services`, lastModified: new Date(), priority: 0.8, changeFrequency: 'monthly' as const },
-    { url: `${base}/tools`, lastModified: new Date(), priority: 0.85, changeFrequency: 'monthly' as const },
-    { url: `${base}/tools/hvac-air-distribution-simulator`, lastModified: new Date(), priority: 0.9, changeFrequency: 'monthly' as const },
     { url: `${base}/contact`, lastModified: new Date(), priority: 0.7, changeFrequency: 'yearly' as const },
   ]
 

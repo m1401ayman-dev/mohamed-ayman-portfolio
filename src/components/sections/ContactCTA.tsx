@@ -1,34 +1,32 @@
-import { Section } from '@/components/ui/Section'
-import { Reveal } from '@/components/ui/Reveal'
-import { Button } from '@/components/ui/Button'
+import Link from 'next/link'
 import { SITE } from '@/data/site'
 
+const CREDITS: [string, string][] = [
+  ['WhatsApp', SITE.whatsapp],
+  ['LinkedIn', SITE.social.linkedin],
+  ['Behance', SITE.social.behance],
+  ['Facebook', SITE.social.facebook],
+  ['Instagram', SITE.social.instagram],
+  ['CV', SITE.cv.onePage],
+]
+
+/** Contact as end credits: one line, one address, one row of links. No boxes. */
 export function ContactCTA() {
   return (
-    <Section id="contact-cta" bg="ink" className="blueprint-depth">
-      <Reveal className="premium-surface mx-auto max-w-4xl px-6 py-14 text-center sm:px-10 lg:px-16 lg:py-20">
-        <div className="eyebrow justify-center">Contact</div>
-        <h2 className="sec-heading mb-8">
-          Let&apos;s build something <em>remarkable</em>
-        </h2>
-        <p className="body-copy mx-auto mb-11 max-w-2xl">
-          Available for freelance HVAC design and BIM coordination projects — hospitals, commercial buildings,
-          universities, hotels. Based in {SITE.location}, working with clients across Egypt, the GCC, and remotely
-          worldwide.
-        </p>
-        <div className="editorial-rule mx-auto mb-10 max-w-lg" />
-        <div className="flex flex-wrap justify-center gap-3.5">
-          <Button href="/contact" variant="primary">
-            Discuss a Project
-          </Button>
-          <Button href={SITE.cv.onePage} variant="ghost" target="_blank">
-            Download CV
-          </Button>
-          <Button href={SITE.whatsapp} variant="ghost" target="_blank">
-            WhatsApp Me
-          </Button>
-        </div>
-      </Reveal>
-    </Section>
+    <section id="contact-cta" className="model-space relative px-5 pb-12 pt-44 sm:px-8 lg:px-12 lg:pb-16 lg:pt-72">
+      <div className="mx-auto max-w-[1600px]">
+        <h2 className="text-[clamp(3rem,9vw,9.6rem)] font-semibold uppercase leading-[.9] tracking-[-.055em]">Start a project.</h2>
+        <a href={`mailto:${SITE.email}`} data-cursor-label="Email" className="group relative mt-12 inline-block max-w-full break-words text-[clamp(1.5rem,4.6vw,5rem)] font-medium leading-[1.08] tracking-[-.04em] lg:mt-16">
+          {SITE.email}
+          <span aria-hidden="true" className="absolute inset-x-0 -bottom-2 h-[3px] origin-left scale-x-100 bg-resolved transition-transform duration-500 ease-out group-hover:scale-x-[.86]" />
+        </a>
+        <ul className="mt-14 flex flex-wrap gap-x-8 gap-y-3 text-[.95rem] text-paper/[.6]">
+          {CREDITS.map(([label, href]) => (
+            <li key={label}><a href={href} target="_blank" rel="noreferrer" className="transition-colors hover:text-paper">{label}</a></li>
+          ))}
+          <li><Link href="/contact" className="transition-colors hover:text-paper">Contact form</Link></li>
+        </ul>
+      </div>
+    </section>
   )
 }

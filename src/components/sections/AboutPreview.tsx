@@ -1,57 +1,39 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { Section } from '@/components/ui/Section'
-import { Reveal } from '@/components/ui/Reveal'
-import { SKILLS } from '@/data/site'
+import { SITE } from '@/data/site'
+import { MarkShape } from '@/components/ui/Brand'
 
-export function AboutPreview() {
+const LINK = 'border-b border-ink/[.4] pb-1 text-ink transition-colors hover:border-resolved'
+
+/**
+ * A personal moment made of type, a signature and a slot for a real portrait.
+ * The slot (`portrait`) already has its composition; no portrait is shown until a verified real photo is supplied.
+ */
+export function AboutPreview({ portrait }: { portrait: ReactNode }) {
   return (
-    <Section id="about-preview" bg="ink">
-      <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-28">
-        <Reveal direction="left">
-          <div className="eyebrow">About</div>
-          <h2 className="sec-heading mb-8">
-            Engineering <em>clarity</em>
-            <br />
-            from complexity
-          </h2>
-          <div className="body-copy max-w-[660px] space-y-6">
-            <p>
-              I don&apos;t just model buildings —{' '}
-              <strong className="font-semibold text-white">
-                I eliminate coordination failures before they reach the site.
-              </strong>{' '}
-              Every clash resolved in BIM saves days of rework and thousands in change orders.
-            </p>
-            <p>
-              With <strong className="font-semibold text-white">3+ years</strong> delivering full-cycle HVAC
-              solutions across medical cities, technology universities, luxury compounds, and landmark hotels — I
-              bring the discipline of a senior consultant with the agility of a specialist.
-            </p>
+    <section id="about-preview" className="paper-space px-5 pb-32 pt-12 sm:px-8 lg:px-12 lg:pb-44 lg:pt-20">
+      <h2 className="sr-only">About Mohamed Ayman Esmail</h2>
+      <div className="mx-auto grid max-w-[1600px] gap-14 lg:grid-cols-[minmax(0,.62fr)_minmax(0,1.38fr)] lg:items-end lg:gap-24">
+        <div className="order-2 max-w-[480px] lg:order-1">{portrait}</div>
+        <div className="order-1 lg:order-2">
+          <p className="text-[clamp(2.1rem,4.3vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.048em] text-ink">
+            Mechanical engineer based in Cairo, working on projects in Egypt, Saudi Arabia, Qatar, the UAE and the USA. I coordinate HVAC, chilled water and VRV systems in BIM so they arrive on site resolved.
+          </p>
+          <p className="mt-9 max-w-[640px] text-[1.05rem] leading-8 text-ink/[.72]">
+            B.Sc. in Mechanical Engineering from Cairo University (2018–2023), Advanced BIM diploma from Kaitech Academy (2024). Co-founder of Swaed, a charitable organization, since 2016.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-x-9 gap-y-3 text-[1rem] font-semibold">
+            <Link href={SITE.cv.onePage} target="_blank" rel="noreferrer" data-cursor-label="CV" className={LINK}>Download CV</Link>
+            <Link href={SITE.social.linkedin} target="_blank" rel="noreferrer" className={LINK}>LinkedIn</Link>
+            <Link href={SITE.social.behance} target="_blank" rel="noreferrer" className={LINK}>Behance</Link>
+            <Link href="/about" className={LINK}>Full profile</Link>
           </div>
-          <Link href="/about" className="text-link mt-10">
-            Read Full Story
-          </Link>
-        </Reveal>
-
-        <Reveal direction="right" delay={0.1}>
-          <div className="premium-surface p-6 sm:p-8 lg:p-10">
-            <div className="mb-9 flex items-end justify-between gap-6">
-              <div className="eyebrow mb-0">Core Skills</div>
-              <span className="kicker-number">Systems / 01</span>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {SKILLS.map((skill) => (
-                <span
-                  key={skill}
-                  className="border border-white/[0.1] bg-black/[0.28] px-4 py-2.5 text-[0.63rem] font-bold uppercase tracking-[0.13em] text-white/[0.50] transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/[0.60] hover:bg-gold/[0.08] hover:text-gold2"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
+          <div className="mt-20 flex items-center gap-5 text-ink">
+            <MarkShape className="h-16 w-auto" />
+            <span className="text-[1.1rem] font-semibold tracking-[-.02em]">Mohamed Ayman Esmail</span>
           </div>
-        </Reveal>
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }

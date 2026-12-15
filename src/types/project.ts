@@ -5,7 +5,6 @@ export type ProjectCategory =
   | 'education'
   | 'mixed-use'
   | 'training'
-  | 'automation'
 
 export interface ProjectMeta {
   client?: string
@@ -33,8 +32,27 @@ export interface ScopeItem {
 export interface GalleryImage {
   src: string
   caption: string
-  category: 'render' | 'hvac' | 'chw' | 'bim' | 'plumbing' | 'vrv' | 'automation'
+  category: 'render' | 'hvac' | 'chw' | 'bim' | 'plumbing' | 'vrv'
   size?: 'lg' | 'md' | 'sm'
+}
+
+
+export interface ProjectReviewSnapshot {
+  label: string
+  testName: string
+  capturedAtISO: string
+  total: number
+  open: number
+  closed: number
+  resolved: number
+  approved: number
+  image: string
+}
+
+export interface CoordinationMetric {
+  value: string
+  label: string
+  note: string
 }
 
 export interface Project {
@@ -54,6 +72,15 @@ export interface Project {
   scope: ScopeItem[]
   gallery: GalleryImage[]
   featured?: boolean
+  latest?: boolean
+  /** Index grouping: 'main' (default) = major projects; 'remote' = smaller remote/freelance jobs; 'training' = hidden from the index. */
+  tier?: 'main' | 'remote' | 'training'
+  /** Low-resolution cover: render as a framed plate at (at most) 2x native size instead of full-bleed. */
+  coverPlate?: { width: number; height: number }
+  /** Project-specific lessons; the "Lessons learned" section is shown only when this is filled in. */
+  lessons?: string[]
+  coordinationSnapshot?: CoordinationMetric[]
+  reviewSnapshots?: ProjectReviewSnapshot[]
 }
 
 export interface Service {

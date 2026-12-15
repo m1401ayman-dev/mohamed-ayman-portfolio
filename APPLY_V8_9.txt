@@ -1,0 +1,5 @@
+How to apply V8.9 on top of V8.8
+1. Extract atlas-v8.8.zip (from Downloads) to a new folder, e.g. F:\D\My Portofolio\atlas-v8.9
+2. Extract this zip into the same place and choose "Replace" for every file.
+3. npm install, then npm run build, then npm start  (or push to Vercel as before)
+Details of what changed: docs/V8_9_CHANGELOG.md

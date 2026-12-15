@@ -1,37 +1,122 @@
-import Link from 'next/link'
-import { Section } from '@/components/ui/Section'
-import { Reveal } from '@/components/ui/Reveal'
-import { ProjectCard } from '@/components/project/ProjectCard'
-import { getFeaturedProjects } from '@/data/projects'
+'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { getProjectBySlug } from '@/data/projects'
+import { CATEGORY_LABELS } from '@/data/site'
+import { Arrow } from '@/components/ui/Arrow'
+import { useNearViewport } from '@/lib/useNearViewport'
+import type { Project } from '@/types/project'
+
+// Capital Med and Al-Demerdash already have scenes. Covers here are large enough to carry a giant image
+// (Helio Square and Technology University covers are under 300 px wide and stay on /projects). See PROJECT_ASSET_AUDIT.md.
+const SLUGS = ['5th-square-lake', 'midlane', 'tmg-sales-center', 'sana-business-park', 'r5-new-capital']
+// Per-image crop fixes: a better source (Midlane), a focal point, and a bottom crop that removes a watermark strip.
+const IMAGE: Record<string, { src?: string; pos?: string; mpos?: string; bottomCrop?: number }> = {
+  midlane: { src: '/images/projects/midlane/render-2.jpg', pos: '50% 16%', mpos: '50% 20%' },
+  '5th-square-lake': { pos: '50% 34%', mpos: '46% 40%', bottomCrop: 20 },
+  'tmg-sales-center': { pos: '50% 60%', mpos: '58% 60%' },
+  'sana-business-park': { mpos: '22% 50%' },
+  'r5-new-capital': { mpos: '58% 50%' },
+}
+const metaLine = (p: Project) => `${CATEGORY_LABELS[p.category]} · ${p.meta.location} · ${p.meta.year}`
+
+function ProjectImage({ project, sizes, quality }: { project: Project; sizes: string; quality: number }) {
+  const fix = IMAGE[project.slug] ?? {}
+  return (
+    <div className="absolute inset-x-0 top-0" style={{ height: `${100 + (fix.bottomCrop ?? 0)}%` }}>
+      <Image
+        src={fix.src ?? project.cover} alt={project.name} fill sizes={sizes} quality={quality}
+        className="object-cover transition-transform duration-[900ms] ease-out [object-position:var(--pm)] group-hover:scale-[1.025] sm:[object-position:var(--pd)]"
+        style={{ ['--pd' as string]: fix.pos ?? '50% 50%', ['--pm' as string]: fix.mpos ?? fix.pos ?? '50% 50%' }}
+      />
+    </div>
+  )
+}
+
+/**
+ * Selected projects as photography: one giant image, names down the side. Scroll only SELECTS the active project
+ * (and snaps to it); each change is a timed transition of about 0.65 s:
+ *   old image: moves back (scale 1 to .97, dimmer, a little sideways); new image: enters from depth (scale 1.04 to 1),
+ *   a clip reveal with a small horizontal move; the title changes with masked vertical motion (old up and out, new up and in).
+ * Inside a hold the picture drifts by at most +-3%.
+ */
 export function FeaturedProjects() {
-  const featured = getFeaturedProjects().slice(0, 4)
+  const projects = SLUGS.map((s) => getProjectBySlug(s)).filter((p): p is Project => Boolean(p))
+  const [root, near] = useNearViewport<HTMLElement>()
+  // Only the active image and the next one are mounted on desktop; the others load when they are about to be needed.
+  const [mounted, setMounted] = useState(2)
+
+  // The actual GSAP/ScrollTrigger construction lives in motion/projectsMotion.ts and is fetched only once
+  // this section is near the viewport (see useNearViewport), instead of being part of the initial bundle.
+  useEffect(() => {
+    if (!near) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let cancelled = false
+    let revert = () => {}
+    import('./motion/projectsMotion')
+      .then(({ setupProjectsMotion }) => {
+        if (cancelled || !root.current) return
+        revert = setupProjectsMotion(root.current, setMounted)
+      })
+      .catch((err) => console.error('[projects] motion module failed to load', err))
+    return () => { cancelled = true; revert() }
+  }, [near, root])
 
   return (
-    <Section id="featured-projects" bg="black" className="blueprint-depth">
-      <Reveal>
-        <div className="mb-14 flex flex-col justify-between gap-9 lg:mb-16 lg:flex-row lg:items-end">
-          <div>
-            <div className="eyebrow">Portfolio</div>
-            <h2 className="sec-heading mb-6">
-              Landmark <em>projects</em>
-            </h2>
-            <p className="body-copy max-w-[660px]">
-              A selection of the most technically demanding work — hospitals, universities, and mixed-use developments
-              across Egypt and Saudi Arabia.
-            </p>
+    <section ref={root} id="featured-projects" className="relative bg-ink text-paper">
+      {/* DESKTOP: one giant image, names on the side */}
+      <div className="hidden lg:motion-safe:block">
+        <div data-stage className="relative h-svh min-h-[640px] overflow-hidden">
+          <h2 className="absolute left-[3vw] top-[12svh] z-10 text-[.95rem] font-normal text-paper/[.7]">Selected work</h2>
+          <div className="absolute bottom-[7svh] left-[3vw] z-10 w-[22vw] pl-4">
+            <div className="absolute bottom-0 left-0 top-0 w-px bg-paper/[.14]"><div data-pline className="h-full w-px bg-resolved" /></div>
+            <ol className="space-y-1">
+              {projects.map((p) => (
+                <li key={p.slug} data-pname className="text-[clamp(1.5rem,2.5vw,3.2rem)] font-semibold leading-[1.08] tracking-[-.04em]">
+                  <Link href={`/projects/${p.slug}`} data-cursor-label="View project" className="block">{p.shortName}</Link>
+                </li>
+              ))}
+            </ol>
           </div>
-          <Link href="/projects" className="text-link shrink-0">
-            View All Projects
-          </Link>
+          <div className="absolute bottom-[7svh] left-[27vw] right-[2.5vw] top-[12svh] overflow-hidden">
+            {projects.map((p, i) => (
+              <Link key={p.slug} data-layer href={`/projects/${p.slug}`} tabIndex={-1} data-cursor-label="View project" className="group absolute inset-0 block overflow-hidden">
+                <div data-img className="absolute inset-x-0 -bottom-[4%] -top-[4%] will-change-transform">{i < mounted && <ProjectImage project={p} sizes="71vw" quality={88} />}</div>
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_60%,rgba(15,30,43,.7))]" />
+                <div className="absolute inset-x-6 bottom-4 overflow-hidden pb-1">
+                  <div data-pcap className="flex items-end justify-between gap-6 text-paper">
+                    <div>
+                      <div className="text-[clamp(1.9rem,3.2vw,3.8rem)] font-semibold leading-[1.02] tracking-[-.045em]">{p.shortName}</div>
+                      <div className="mt-1.5 text-[.98rem] text-paper/[.86]">{metaLine(p)}</div>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-2 pb-1 font-semibold">View project <Arrow /></span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </Reveal>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
-        {featured.map((project, i) => (
-          <ProjectCard key={project.slug} project={project} index={i} />
-        ))}
       </div>
-    </Section>
+
+      {/* MOBILE + REDUCED MOTION: stacked, portrait crops */}
+      <div className="block px-5 py-20 sm:px-8 lg:motion-safe:hidden">
+        <h2 className="mb-8 text-[.95rem] font-normal text-paper/[.7]">Selected work</h2>
+        <div className="space-y-10">
+          {projects.map((p) => (
+            <Link key={p.slug} data-mcard href={`/projects/${p.slug}`} className="group relative block aspect-[4/5] overflow-hidden sm:aspect-[16/11]">
+              <ProjectImage project={p} sizes="100vw" quality={85} />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_46%,rgba(15,30,43,.86))]" />
+              <div className="absolute inset-x-5 bottom-5">
+                <div className="text-[clamp(2.2rem,10vw,4.4rem)] font-semibold leading-[.92] tracking-[-.05em]">{p.shortName}</div>
+                <div className="mt-2 text-[.9rem] text-paper/[.82]">{metaLine(p)}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <Link href="/projects" className="mt-10 inline-flex items-center gap-2 border-b border-resolved pb-1 font-semibold">All projects <Arrow /></Link>
+      </div>
+    </section>
   )
 }

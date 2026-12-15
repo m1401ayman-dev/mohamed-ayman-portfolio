@@ -1,147 +1,93 @@
 'use client'
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { SITE } from '@/data/site'
 
-type FormStatus = 'idle' | 'prepared'
+/**
+ * With NEXT_PUBLIC_FORMSPREE_ID set (free form ID from formspree.io), the message is delivered directly.
+ * Without it, the form falls back to opening the visitor's email app with a prepared message.
+ */
+const FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID
 
-const inputClass =
-  'peer w-full border border-white/[0.085] bg-black/[0.38] px-[1.125rem] pb-3.5 pt-7 font-inter text-[0.92rem] text-white outline-none transition-all duration-300 placeholder:text-transparent hover:border-white/[0.16] focus:border-gold/[0.72] focus:bg-black/[0.52]'
+type FormStatus = 'idle' | 'sending' | 'sent' | 'prepared' | 'error'
 
-const labelClass =
-  'pointer-events-none absolute left-[1.125rem] top-3.5 text-[0.6rem] font-extrabold uppercase tracking-[0.17em] text-white/[0.32] transition-all duration-300 peer-focus:top-1.5 peer-focus:text-[0.54rem] peer-focus:text-gold peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-[0.54rem]'
+const input =
+  'w-full rounded-md border border-ink/[.18] bg-paper2 px-4 py-3.5 text-[.95rem] text-ink outline-none transition-colors placeholder:text-ink/[.5] focus:border-resolved'
+const label = 'mb-1.5 block text-[.82rem] font-semibold text-ink/[.75]'
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>('idle')
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const get = (k: string) => String(f.get(k) ?? '').trim()
+    const name = [get('firstName'), get('lastName')].filter(Boolean).join(' ')
 
-    const form = new FormData(e.currentTarget)
-    const firstName = String(form.get('firstName') ?? '').trim()
-    const lastName = String(form.get('lastName') ?? '').trim()
-    const email = String(form.get('email') ?? '').trim()
-    const company = String(form.get('company') ?? '').trim()
-    const message = String(form.get('message') ?? '').trim()
-    const fullName = [firstName, lastName].filter(Boolean).join(' ')
+    if (FORMSPREE_ID) {
+      setStatus('sending')
+      try {
+        const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: f,
+        })
+        if (!res.ok) throw new Error(String(res.status))
+        form.reset()
+        setStatus('sent')
+      } catch {
+        setStatus('error')
+      }
+      return
+    }
 
-    const subject = encodeURIComponent(`Project enquiry from ${fullName || 'website visitor'}`)
-    const body = encodeURIComponent(
-      [
-        `Name: ${fullName || '-'}`,
-        `Email: ${email || '-'}`,
-        `Company / Project: ${company || '-'}`,
-        '',
-        'Project details:',
-        message || '-',
-      ].join('\n')
-    )
-
-    window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`
+    const body = [
+      `Name: ${name || '-'}`,
+      `Email: ${get('email') || '-'}`,
+      `Company / Project: ${get('company') || '-'}`,
+      '',
+      'Project details:',
+      get('message') || '-',
+    ].join('\n')
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`Project enquiry from ${name || 'website visitor'}`)}&body=${encodeURIComponent(body)}`
     setStatus('prepared')
   }
 
   return (
-    <form onSubmit={handleSubmit} className="premium-surface flex flex-col gap-2 p-3 sm:p-4">
-      <div className="px-2 pb-3 pt-2 sm:px-3">
-        <div className="mb-2 text-[0.62rem] font-extrabold uppercase tracking-[0.2em] text-gold">Project intake</div>
-        <p className="max-w-md text-[0.78rem] leading-relaxed text-white/[0.42]">
-          Share the project context. Your email app will open with a prepared message for review before sending.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="relative">
-          <input
-            type="text"
-            id="fn"
-            name="firstName"
-            autoComplete="given-name"
-            placeholder="First Name"
-            required
-            className={inputClass}
-          />
-          <label htmlFor="fn" className={labelClass}>
-            First Name
-          </label>
+    <form onSubmit={submit} className="border border-ink/[.15] bg-paper2 p-5 sm:p-6">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="cf-first" className={label}>First name</label>
+          <input id="cf-first" className={input} name="firstName" required autoComplete="given-name" />
         </div>
-        <div className="relative">
-          <input
-            type="text"
-            id="ln"
-            name="lastName"
-            autoComplete="family-name"
-            placeholder="Last Name"
-            className={inputClass}
-          />
-          <label htmlFor="ln" className={labelClass}>
-            Last Name
-          </label>
+        <div>
+          <label htmlFor="cf-last" className={label}>Last name</label>
+          <input id="cf-last" className={input} name="lastName" autoComplete="family-name" />
         </div>
       </div>
-
-      <div className="relative">
-        <input
-          type="email"
-          id="em"
-          name="email"
-          autoComplete="email"
-          placeholder="Email Address"
-          required
-          className={inputClass}
-        />
-        <label htmlFor="em" className={labelClass}>
-          Email Address
-        </label>
+      <div className="mt-3 grid gap-3">
+        <div>
+          <label htmlFor="cf-email" className={label}>Email address</label>
+          <input id="cf-email" className={input} type="email" name="email" required autoComplete="email" />
+        </div>
+        <div>
+          <label htmlFor="cf-company" className={label}>Company / project <span className="font-normal text-ink/[.55]">(optional)</span></label>
+          <input id="cf-company" className={input} name="company" autoComplete="organization" />
+        </div>
+        <div>
+          <label htmlFor="cf-message" className={label}>Project details</label>
+          <textarea id="cf-message" className={`${input} min-h-[180px] resize-y`} name="message" required />
+        </div>
       </div>
-
-      <div className="relative">
-        <input
-          type="text"
-          id="co"
-          name="company"
-          autoComplete="organization"
-          placeholder="Company / Project"
-          className={inputClass}
-        />
-        <label htmlFor="co" className={labelClass}>
-          Company / Project
-        </label>
-      </div>
-
-      <div className="relative">
-        <textarea
-          id="msg"
-          name="message"
-          autoComplete="off"
-          placeholder="Project Details"
-          required
-          rows={6}
-          className={`${inputClass} resize-y leading-relaxed`}
-        />
-        <label htmlFor="msg" className={labelClass}>
-          Project Details
-        </label>
-      </div>
-
-      <div className="flex flex-col gap-4 px-1 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-0">
-        <button
-          type="submit"
-          className="group relative inline-flex min-h-[3.25rem] items-center justify-center overflow-hidden border border-gold/[0.72] bg-gradient-to-r from-gold via-gold2 to-gold px-8 py-3.5 font-syne text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-black shadow-[0_20px_70px_rgba(200,168,75,0.20)] transition-all duration-500 hover:-translate-y-0.5 hover:shadow-[0_26px_90px_rgba(200,168,75,0.28)]"
-        >
-          <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-18deg] bg-white/[0.20] opacity-0 blur-md transition-all duration-700 group-hover:left-[115%] group-hover:opacity-100" />
-          <span className="relative z-10">Open Email App →</span>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <button type="submit" className="ink-button" disabled={status === 'sending'}>
+          {FORMSPREE_ID ? (status === 'sending' ? 'Sending…' : 'Send message') : 'Open email app'}
         </button>
-
-        {status === 'prepared' && (
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-[0.78rem] font-semibold leading-relaxed text-gold sm:max-w-[270px]"
-          >
-            ✓ Your email app should open with a prepared message. Please review and send it from there.
-          </motion.p>
-        )}
+        <p role="status" aria-live="polite" className="text-[.82rem] text-ink/[.66]">
+          {status === 'sent' && 'Thanks — your message was sent. I will reply by email.'}
+          {status === 'error' && <>Something went wrong. Please email me directly at <a href={`mailto:${SITE.email}`} className="underline">{SITE.email}</a>.</>}
+          {status === 'prepared' && <>Your email app should open with a prepared message. If nothing opened, write to <a href={`mailto:${SITE.email}`} className="underline">{SITE.email}</a>.</>}
+        </p>
       </div>
     </form>
   )

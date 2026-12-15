@@ -12,7 +12,7 @@ export function buildMetadata({ title, description, path = '', image }: SeoOptio
   const fullTitle = title ? `${title} — ${SITE.name}` : SITE.title
   const desc = description ?? SITE.description
   const url = `${SITE.url}${path}`
-  const ogImage = image ?? `${SITE.url}/images/og-default.jpg`
+  const ogImage = image ?? `${SITE.url}/images/og-mohamed-ayman.jpg`
 
   return {
     metadataBase: new URL(SITE.url),

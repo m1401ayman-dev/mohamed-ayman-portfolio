@@ -10,7 +10,7 @@ export const SERVICES: Service[] = [
     longDescription:
       'Complete HVAC BIM modeling in Revit MEP — from initial space planning through to a fully tagged, scheduled, and coordinated 3D model ready for shop drawing extraction. Every model is built to be construction-ready, not just a visual reference.',
     items: ['Revit MEP full modeling', 'Family creation', 'Equipment scheduling', 'Sheet extraction', 'Worksharing & BIM 360'],
-    relatedProjectSlugs: ['capital-med', 'technology-university'],
+    relatedProjectSlugs: ['capital-med', 'demerdash-hospital', 'technology-university'],
   },
   {
     slug: 'bim-coordination-clash-detection',
@@ -21,7 +21,7 @@ export const SERVICES: Service[] = [
     longDescription:
       'Multi-discipline BIM coordination using Navisworks to catch conflicts between HVAC, structure, and architecture before they reach the construction site. Every clash is documented and tracked through to resolution.',
     items: ['Navisworks clash detection', 'Clash matrix reports', 'Resolution documentation', '4D–7D BIM simulation'],
-    relatedProjectSlugs: ['capital-med', 'technology-university'],
+    relatedProjectSlugs: ['capital-med', 'demerdash-hospital', 'technology-university'],
   },
   {
     slug: 'hvac-system-design',

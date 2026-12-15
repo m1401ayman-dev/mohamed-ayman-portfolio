@@ -1,64 +1,89 @@
 'use client'
+
 import Image from 'next/image'
-import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion'
+import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
+
+export interface LightboxItem {
+  src: string
+  caption?: string
+}
 
 interface LightboxProps {
   src: string | null
   caption?: string
   onClose: () => void
+  items?: LightboxItem[]
 }
 
-export function Lightbox({ src, caption, onClose }: LightboxProps) {
+export function Lightbox(props: LightboxProps) {
+  // Remount the viewer session when the requested source changes. This keeps
+  // zoom/index state in sync without synchronously calling setState in an effect.
+  return <LightboxSession key={props.src ?? 'closed'} {...props} />
+}
+
+function LightboxSession({ src, caption, onClose, items }: LightboxProps) {
+  const initialIndex = src && items?.length
+    ? Math.max(0, items.findIndex((item) => item.src === src))
+    : 0
+  const [zoom, setZoom] = useState(1)
+  const [activeIndex, setActiveIndex] = useState(initialIndex)
+
+  const active = useMemo(() => {
+    if (items?.length) return items[Math.min(activeIndex, items.length - 1)]
+    return src ? { src, caption } : null
+  }, [activeIndex, caption, items, src])
+
+  const move = useCallback((direction: -1 | 1) => {
+    if (!items?.length) return
+    setActiveIndex((index) => (index + direction + items.length) % items.length)
+    setZoom(1)
+  }, [items])
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+      if (event.key === '+') setZoom((value) => Math.min(2.5, value + .25))
+      if (event.key === '-') setZoom((value) => Math.max(1, value - .25))
+      if (event.key === 'ArrowLeft') move(-1)
+      if (event.key === 'ArrowRight') move(1)
     }
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', key)
     if (src) document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', key)
       document.body.style.overflow = ''
     }
-  }, [src, onClose])
+  }, [src, onClose, move])
 
   return (
-    <AnimatePresence>
-      {src && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[9999] flex cursor-zoom-out flex-col items-center justify-center gap-5 bg-black/[0.986] p-4 backdrop-blur-md sm:p-6 lg:p-8"
-        >
-          <div className="pointer-events-none absolute inset-0 technical-grid opacity-[0.10]" />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close image viewer"
-            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center border border-white/[0.11] bg-white/[0.035] text-white/[0.54] transition-all duration-300 hover:border-gold/[0.50] hover:text-gold lg:right-7 lg:top-7"
-          >
-            <X size={22} strokeWidth={1.7} />
-          </button>
-          <motion.div
-            initial={{ scale: 0.965, opacity: 0, filter: 'blur(8px)' }}
-            animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
-            exit={{ scale: 0.965, opacity: 0, filter: 'blur(8px)' }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="art-frame relative h-[78vh] w-[92vw] cursor-default overflow-hidden bg-ink2/[0.44] shadow-[0_38px_120px_rgba(0,0,0,0.68)]"
-          >
-            <Image src={src} alt={caption || 'Gallery image'} fill sizes="92vw" className="object-contain p-3" />
-          </motion.div>
-          {caption && (
-            <p className="relative z-10 max-w-2xl px-4 text-center text-[0.68rem] font-semibold uppercase leading-relaxed tracking-[0.16em] text-white/[0.46]">
-              {caption}
-            </p>
-          )}
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <LazyMotion features={domAnimation}>
+      <AnimatePresence>
+        {src && active && (
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[9999] flex flex-col bg-ink/[.99] p-3 sm:p-5" role="dialog" aria-modal="true" aria-label={active.caption || 'Project image viewer'}>
+            <div className="mb-3 flex items-center justify-between gap-3 border-b border-paper/[.15] pb-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="max-w-[58vw] truncate text-[.82rem] text-paper/[.60]">{active.caption}</div>
+                {items && items.length > 1 && <div className="font-mono text-[.75rem] text-paper/[.58]">{activeIndex + 1}/{items.length}</div>}
+              </div>
+              <div className="flex items-center gap-2">
+                {items && items.length > 1 && <button type="button" onClick={() => move(-1)} aria-label="Previous capture" className="grid h-11 w-11 place-items-center border border-paper/[.15] text-paper"><ChevronLeft size={17}/></button>}
+                {items && items.length > 1 && <button type="button" onClick={() => move(1)} aria-label="Next capture" className="grid h-11 w-11 place-items-center border border-paper/[.15] text-paper"><ChevronRight size={17}/></button>}
+                <button type="button" onClick={() => setZoom((value) => Math.max(1, value - .25))} aria-label="Zoom out" className="grid h-11 w-11 place-items-center border border-paper/[.15] text-paper"><Minus size={17}/></button>
+                <span className="min-w-14 text-center font-mono text-[.75rem] text-paper/[.55]">{Math.round(zoom * 100)}%</span>
+                <button type="button" onClick={() => setZoom((value) => Math.min(2.5, value + .25))} aria-label="Zoom in" className="grid h-11 w-11 place-items-center border border-paper/[.15] text-paper"><Plus size={17}/></button>
+                <button type="button" onClick={onClose} aria-label="Close image viewer" className="grid h-11 w-11 place-items-center border border-paper/[.15] text-paper"><X size={19}/></button>
+              </div>
+            </div>
+            <div className="relative flex-1 overflow-auto border border-paper/[.10] bg-[#0b1721]" onClick={onClose}>
+              <div className="relative h-full min-h-[70vh] w-full origin-center transition-transform duration-200" style={{ transform: `scale(${zoom})` }} onClick={(event) => event.stopPropagation()}>
+                <Image src={active.src} alt={active.caption || 'Gallery image'} fill sizes="96vw" className="object-contain p-2" />
+              </div>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </LazyMotion>
   )
 }

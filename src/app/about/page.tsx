@@ -1,126 +1,85 @@
-import { Section } from '@/components/ui/Section'
-import { Reveal } from '@/components/ui/Reveal'
-import { SKILLS, EXPERIENCE, SOFTWARE_ITEMS, SITE } from '@/data/site'
+import Link from 'next/link'
+import { EXPERIENCE, SITE, SKILLS } from '@/data/site'
+import { PortraitSlot } from '@/components/ui/PortraitSlot'
 import { buildMetadata } from '@/lib/seo'
-import { Button } from '@/components/ui/Button'
 
 export const metadata = buildMetadata({
   title: 'About',
-  description:
-    'Mohamed Ayman Esmail — HVAC & BIM Engineer based in Cairo, Egypt. Mechanical engineering background, advanced BIM diploma, and full-cycle project delivery experience.',
+  description: 'Mohamed Ayman Esmail — HVAC & MEP BIM Engineer based in Cairo, working on projects in Egypt, Saudi Arabia, Qatar, the UAE and the USA. Mechanical engineering background, advanced BIM diploma, and full-cycle project delivery experience.',
   path: '/about',
 })
 
 export default function AboutPage() {
   return (
     <>
-      <Section className="blueprint-depth pt-[calc(78px+72px)] lg:pt-[calc(84px+92px)]" bg="black">
-        <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-[0.95fr_1.05fr] lg:gap-28">
-          <Reveal direction="left">
-            <div className="eyebrow">About</div>
-            <h1 className="sec-heading mb-8">
-              Engineering <em>clarity</em>
-              <br />
-              from complexity
-            </h1>
-            <div className="body-copy max-w-[680px] space-y-6">
-              <p>
-                I don&apos;t just model buildings —{' '}
-                <strong className="font-semibold text-white">
-                  I eliminate coordination failures before they reach the site.
-                </strong>{' '}
-                Every clash resolved in BIM saves days of rework and thousands in change orders.
-              </p>
-              <p>
-                With <strong className="font-semibold text-white">3+ years</strong> delivering full-cycle HVAC
-                solutions across medical cities, technology universities, luxury compounds, and landmark hotels — I
-                bring the discipline of a senior consultant with the agility of a specialist.
-              </p>
-              <p>
-                My <span className="font-semibold text-gold">zero-clash delivery</span> on the Technology University
-                BIM model (Health Care and Mechanical faculties, full MEP coordination) defines the standard I hold
-                every project to.
-              </p>
-              <p>
-                Currently completing an <strong className="font-semibold text-white">Advanced BIM Diploma</strong> at
-                Kaitech Academy — expanding into 4D scheduling, 5D cost, 6D sustainability, and 7D facilities
-                management.
-              </p>
-            </div>
+      <Intro />
+      <Timeline />
+      <Skills />
+    </>
+  )
+}
 
-            <div className="mt-10 flex flex-wrap gap-3.5">
-              <Button href={SITE.cv.onePage} target="_blank" className="min-w-[180px]">
-                Download CV
-              </Button>
-              <Button href={SITE.social.linkedin} target="_blank" variant="ghost" className="min-w-[180px]">
-                LinkedIn Profile
-              </Button>
-            </div>
-
-            <div className="mt-10 flex flex-wrap gap-2.5">
-              {SKILLS.map((skill) => (
-                <span
-                  key={skill}
-                  className="border border-white/[0.1] bg-white/[0.025] px-4 py-2.5 text-[0.63rem] font-bold uppercase tracking-[0.13em] text-white/[0.48] transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/[0.60] hover:bg-gold/[0.08] hover:text-gold2"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal direction="right" delay={0.1}>
-            <div className="premium-surface p-6 sm:p-8 lg:p-10">
-              <div className="mb-8 flex items-end justify-between gap-6">
-                <div className="eyebrow mb-0">Experience</div>
-                <span className="kicker-number">Timeline</span>
-              </div>
-              <div className="divide-y divide-white/[0.08]">
-                {EXPERIENCE.map((exp, i) => (
-                  <div key={i} className="grid grid-cols-[96px_1fr] gap-5 py-8 first:pt-0 last:pb-0 sm:grid-cols-[128px_1fr]">
-                    <div className="pt-0.5 text-[0.64rem] font-extrabold uppercase leading-relaxed tracking-[0.15em] text-gold">
-                      {exp.years}
-                    </div>
-                    <div>
-                      <div className="mb-1.5 font-syne text-[1.04rem] font-bold leading-tight tracking-[-0.025em] text-white">
-                        {exp.role}
-                      </div>
-                      <div className="mb-3.5 text-[0.78rem] text-white/[0.38]">{exp.company}</div>
-                      <div className="text-[0.84rem] leading-[1.78] text-white/[0.44]">{exp.desc}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
+function Intro() {
+  return (
+    <section className="paper-space paper-grid px-5 pb-20 pt-36 sm:px-8 lg:px-16 lg:pb-24 lg:pt-44">
+      <div className="mx-auto grid max-w-[1480px] gap-12 lg:grid-cols-[.35fr_.65fr]">
+        <div className="max-w-[460px] lg:sticky lg:top-32 lg:self-start">
+          <PortraitSlot />
+          <div className="mt-4 font-mono text-[.8rem] text-ink/[.66]">Mohamed Ayman Esmail · HVAC / MEP BIM · Cairo · Egypt · KSA · Qatar · UAE · USA</div>
         </div>
-      </Section>
-
-      <Section bg="ink">
-        <Reveal>
-          <div className="mb-14 max-w-4xl lg:mb-16">
-            <div className="eyebrow">Software</div>
-            <h2 className="sec-heading">
-              Tools &amp; <em>technology</em>
-            </h2>
+        <div>
+          <h1 className="max-w-[980px] text-[clamp(3rem,7vw,7.4rem)] font-semibold leading-[.92] tracking-[-.065em] text-ink">
+            Engineering systems should be coordinated, clear and buildable.
+          </h1>
+          <p className="mt-8 max-w-[760px] text-[1.05rem] leading-8 text-ink/[.68]">
+            I am a Mechanical Engineer focused on HVAC BIM Engineering, BIM Coordination, Shop Drawings, Clash Detection and VRV/VRF systems — translating design intent into coordinated construction-ready deliverables.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={SITE.cv.onePage} target="_blank" className="ink-button">Download CV</Link>
+            <Link href={SITE.social.linkedin} target="_blank" className="rounded-md border border-ink/[.20] px-5 py-3 text-[.9rem] font-semibold text-ink">LinkedIn profile</Link>
           </div>
-        </Reveal>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-          {SOFTWARE_ITEMS.map((sw, i) => (
-            <Reveal key={sw.name} delay={(i % 5) * 0.05}>
-              <div className="premium-card group h-full bg-black px-5 py-9 text-center sm:px-6 sm:py-11">
-                <div className="mb-5 text-[1.9rem] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
-                  {sw.icon}
-                </div>
-                <div className="mb-2 font-syne text-[0.72rem] font-bold uppercase tracking-[0.13em] text-white">
-                  {sw.name}
-                </div>
-                <div className="text-[0.61rem] uppercase tracking-[0.14em] text-white/[0.32]">{sw.type}</div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Timeline() {
+  return (
+    <section className="paper-space py-20 sm:py-24">
+      <div className="mx-auto grid max-w-[1480px] gap-12 px-5 sm:px-8 lg:grid-cols-[.38fr_.62fr] lg:px-16">
+        <div>
+          <div className="section-label mb-3">Experience</div>
+          <h2 className="text-3xl font-semibold tracking-[-.04em] text-ink">Timeline</h2>
+        </div>
+        <div className="border-t border-ink/[.15]">
+          {EXPERIENCE.map((exp) => (
+            <div key={`${exp.years}-${exp.role}`} className="grid gap-3 border-b border-ink/[.15] py-6 sm:grid-cols-[150px_1fr]">
+              <div className="font-mono text-[.75rem] text-resolved">{exp.years}</div>
+              <div>
+                <div className="text-[1.1rem] font-semibold text-ink">{exp.role}</div>
+                <div className="mt-1 text-[.9rem] text-ink/[.66]">{exp.company}</div>
+                <p className="mt-3 max-w-[720px] text-[.9rem] leading-7 text-ink/[.66]">{exp.desc}</p>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
-      </Section>
-    </>
+      </div>
+    </section>
+  )
+}
+
+function Skills() {
+  return (
+    <section className="model-space py-16">
+      <div className="mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-16">
+        <div className="section-label mb-5">Core skills</div>
+        <div className="flex flex-wrap gap-2">
+          {SKILLS.map((skill) => (
+            <span key={skill} className="border border-paper/[.15] px-3 py-2 text-[.82rem] text-paper/[.66]">{skill}</span>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }

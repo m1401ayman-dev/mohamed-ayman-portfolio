@@ -1,25 +1,29 @@
-import { Hero } from '@/components/sections/Hero'
-import { Marquee } from '@/components/sections/Marquee'
-import { AboutPreview } from '@/components/sections/AboutPreview'
+import { EngineeringJourney } from '@/components/journey/EngineeringJourney'
 import { FeaturedProjects } from '@/components/sections/FeaturedProjects'
 import { ServicesPreview } from '@/components/sections/ServicesPreview'
-import { EngineeringDashboard } from '@/components/sections/EngineeringDashboard'
+import { MotionWorkflow } from '@/components/sections/MotionWorkflow'
+import { ToolsStack } from '@/components/sections/ToolsStack'
+import { AboutPreview } from '@/components/sections/AboutPreview'
 import { ContactCTA } from '@/components/sections/ContactCTA'
-import { EngineeringToolsPreview } from '@/components/sections/EngineeringToolsPreview'
+import { PortraitSlot } from '@/components/ui/PortraitSlot'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata = buildMetadata({ path: '/' })
 
+/**
+ * V8: Act I is one continuous camera move through real model geometry (Hero → Capital Med → plant →
+ * Al-Demerdash → Selected work). ProofStrip (static Capital Med sheet before projects), LatestWorkAnnouncement
+ * (old Demerdash scene) and Engineering3D (a second "coordinated in 3D" scene) are no longer mounted.
+ */
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <Marquee />
-      <EngineeringDashboard />
-      <AboutPreview />
+      <EngineeringJourney />
       <FeaturedProjects />
       <ServicesPreview />
-      <EngineeringToolsPreview />
+      <MotionWorkflow />
+      <ToolsStack />
+      <AboutPreview portrait={<PortraitSlot />} />
       <ContactCTA />
     </>
   )

@@ -1,152 +1,66 @@
 'use client'
-import { useState, useEffect } from 'react'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Download } from 'lucide-react'
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion'
+import {Menu, X} from 'lucide-react'
 import { NAV_LINKS, SITE } from '@/data/site'
 import { cn } from '@/lib/utils'
+import { Brand } from '@/components/ui/Brand'
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // Escape closes the mobile menu
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
   const pathname = usePathname()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const onScroll = () => setScrolled(window.scrollY > Math.min(520, window.innerHeight * .56))
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [pathname])
+  const showWordmark = pathname !== '/' || scrolled
 
   return (
-    <motion.nav
-      initial={{ y: -18, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(
-        'fixed left-0 right-0 top-0 z-[500] flex h-[78px] items-center justify-between px-5 transition-all duration-500 sm:px-8 lg:h-[84px] lg:px-16',
-        scrolled
-          ? 'border-b border-white/[0.085] bg-black/[0.84] shadow-[0_18px_80px_rgba(0,0,0,0.42)] backdrop-blur-2xl'
-          : 'border-b border-white/[0.045] bg-black/[0.16] backdrop-blur-[3px]'
-      )}
-    >
-      <Link
-        href="/"
-        className="group flex items-center gap-3.5 font-syne text-[0.76rem] font-extrabold uppercase tracking-[0.21em] text-white transition-colors duration-300 hover:text-gold2"
-        aria-label={`${SITE.name} home`}
-      >
-        <span className="relative h-px w-8 bg-gold transition-all duration-500 group-hover:w-12">
-          <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full border border-gold bg-black" />
-        </span>
-        <span>{SITE.name}</span>
-      </Link>
-
-      <ul className="hidden list-none items-center gap-9 lg:flex">
-        {NAV_LINKS.map((link) => {
-          const active = pathname === link.href
-          return (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'relative py-3 text-[0.65rem] font-extrabold uppercase tracking-[0.19em] transition-colors duration-300 after:absolute after:bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-gold after:transition-transform after:duration-300',
-                  active
-                    ? 'text-gold2 after:scale-x-100'
-                    : 'text-white/[0.42] after:scale-x-0 hover:text-white/[0.84] hover:after:scale-x-100'
-                )}
-              >
-                {link.label}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-
-      <div className="hidden items-center gap-3 lg:flex">
-        <Link
-          href={SITE.social.linkedin}
-          target="_blank"
-          rel="noreferrer"
-          className="flex h-10 w-10 items-center justify-center border border-white/[0.10] bg-white/[0.025] font-syne text-[0.62rem] font-extrabold uppercase tracking-[0.08em] text-white/[0.48] transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/[0.55] hover:text-gold"
-          aria-label="Open Mohamed Ayman LinkedIn profile"
-        >
-          in
-        </Link>
-        <Link
-          href={SITE.cv.onePage}
-          target="_blank"
-          rel="noreferrer"
-          className="group relative inline-flex items-center gap-2 overflow-hidden border border-gold/[0.48] bg-gold/[0.045] px-5 py-2.5 font-syne text-[0.66rem] font-extrabold uppercase tracking-[0.17em] text-gold transition-all duration-500 hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-black"
-        >
-          <Download size={14} strokeWidth={2} />
-          <span className="relative z-10">Download CV</span>
-        </Link>
-      </div>
-
-      <button
-        className="flex h-11 w-11 items-center justify-center border border-white/[0.11] bg-white/[0.035] text-white transition-colors duration-300 hover:border-gold/[0.50] hover:text-gold lg:hidden"
-        onClick={() => setMenuOpen((open) => !open)}
-        aria-label="Toggle menu"
-        aria-expanded={menuOpen}
-      >
-        {menuOpen ? <X size={21} strokeWidth={1.8} /> : <Menu size={21} strokeWidth={1.8} />}
-      </button>
-
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -10, filter: 'blur(8px)' }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 right-0 top-[78px] border-b border-white/[0.09] bg-black/[0.965] p-5 shadow-[0_28px_80px_rgba(0,0,0,0.50)] backdrop-blur-2xl lg:hidden"
-          >
-            <ul className="flex flex-col gap-2">
-              {NAV_LINKS.map((link) => {
-                const active = pathname === link.href
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'block border px-4 py-4 text-sm font-extrabold uppercase tracking-[0.15em] transition-all duration-300',
-                        active
-                          ? 'border-gold/[0.38] bg-gold/[0.085] text-gold2'
-                          : 'border-transparent text-white/[0.62] hover:border-white/[0.11] hover:bg-white/[0.035] hover:text-gold'
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                )
-              })}
-              <li className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
-                <Link
-                  href={SITE.cv.onePage}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block w-full border border-gold/[0.66] bg-gold px-5 py-4 text-center font-syne text-[0.72rem] font-extrabold uppercase tracking-[0.16em] text-black transition-colors hover:bg-gold2"
-                >
-                  Download CV
-                </Link>
-                <Link
-                  href="/contact"
-                  className="block w-full border border-white/[0.12] bg-white/[0.035] px-5 py-4 text-center font-syne text-[0.72rem] font-extrabold uppercase tracking-[0.16em] text-white/[0.72] transition-colors hover:border-gold/[0.55] hover:text-gold"
-                >
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+    <LazyMotion features={domAnimation}>
+      <m.nav initial={{ y: -18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .5, ease: [.16,1,.3,1] }} className="pointer-events-none fixed inset-x-0 top-0 z-[500] flex justify-center px-3 pt-3 sm:pt-4">
+        <div className={cn('pointer-events-auto flex h-[60px] w-full max-w-[1180px] items-center justify-between rounded-full border px-2.5 pl-3 transition-colors duration-300 sm:pl-4', scrolled || pathname !== '/' ? 'border-paper/[.15] bg-ink/[.92] backdrop-blur-xl' : 'border-paper/[.10] bg-ink/[.50] backdrop-blur-md')}>
+          <Link href="/" onClick={() => setMenuOpen(false)} className="group flex min-w-0 items-center" aria-label={`${SITE.name} home`}>
+            <Brand key={pathname} variant="mark" className="brand-route brand-intro h-9 shrink-0 transition-transform duration-300 group-hover:scale-[1.04]" />
+            <span className={cn('ml-2 hidden overflow-hidden transition-all duration-500 md:block', showWordmark ? 'max-w-[220px] opacity-100' : 'max-w-0 opacity-0')}>
+              <Brand variant="horizontal" className="brand-wordmark-only" wordmarkClassName="text-[.96rem]" />
+            </span>
+          </Link>
+          <ul className="hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((link) => {
+              const active = pathname === link.href
+              return <li key={link.href}><Link href={link.href} aria-current={active ? 'page' : undefined} className={cn('rounded-full px-3.5 py-2 text-[.9rem] font-semibold transition-colors', active ? 'bg-paper/[.10] text-paper' : 'text-paper/[.60] hover:text-paper')}>{link.label}</Link></li>
+            })}
+          </ul>
+          <div className="hidden items-center gap-2 lg:flex">
+            <Link href={SITE.cv.onePage} target="_blank" rel="noreferrer" data-cursor-label="CV" className="inline-flex min-h-10 items-center rounded-full bg-paper px-5 text-[.86rem] font-semibold text-ink">Download CV</Link>
+          </div>
+          <button className="grid h-11 w-11 place-items-center rounded-full border border-paper/[.15] text-paper lg:hidden" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
+        </div>
+        <AnimatePresence>
+          {menuOpen && (
+            <m.div initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }} exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: .38, ease: [.16,1,.3,1] }} className="pointer-events-auto fixed inset-0 z-[-1] bg-ink px-6 pt-24 lg:hidden">
+              <div className="mx-auto max-w-xl border-t border-paper/[.15]">
+                <Brand variant="horizontal" className="my-6" secondary="HVAC · MEP BIM" />
+                {NAV_LINKS.map((link, i) => <m.div key={link.href} initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{delay:.05+i*.045,duration:.35}}><Link href={link.href} onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-paper/[.15] py-5 text-[clamp(1.7rem,8vw,3.2rem)] font-semibold tracking-[-.045em] text-paper"><span>{link.label}</span><span className="font-mono text-xs text-resolved">{String(i+1).padStart(2,'0')}</span></Link></m.div>)}
+                <div className="mt-7 grid gap-3 sm:grid-cols-2"><Link href={SITE.cv.onePage} target="_blank" className="paper-button">Download CV</Link><Link href="/contact" onClick={() => setMenuOpen(false)} className="ink-button">Start a project</Link></div>
+              </div>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </m.nav>
+    </LazyMotion>
   )
 }

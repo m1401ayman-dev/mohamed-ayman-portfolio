@@ -68,7 +68,15 @@ It is used for canonical URLs, sitemap metadata, and Open Graph image URLs.
 
 Edit `src/data/site.ts` → `SITE` object.
 
-The contact form currently opens the visitor's email app with a pre-filled message using `mailto:`. This avoids showing a false “sent” state without email-service credentials. For direct server-side delivery, connect an email provider such as Resend, SendGrid, or Formspree and replace the submit handler in `src/components/sections/ContactForm.tsx`.
+The contact form sends messages directly through [Formspree](https://formspree.io) when this environment variable is set (create a free form there and copy its ID, e.g. `xyzabcd`):
+
+```bash
+NEXT_PUBLIC_FORMSPREE_ID=xyzabcd
+```
+
+Without it, the form falls back to opening the visitor's email app with a pre-filled message (`mailto:`), and shows your email address in case no email app is configured.
+
+Build reports, changelogs and QA notes live in `docs/` (QA screenshots and videos in `docs/qa/` are git-ignored).
 
 ## Updating Your Name / LinkedIn / Behance
 

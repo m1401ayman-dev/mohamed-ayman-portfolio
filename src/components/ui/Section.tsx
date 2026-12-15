@@ -5,21 +5,20 @@ interface SectionProps {
   children: React.ReactNode
   id?: string
   className?: string
-  bg?: 'black' | 'ink' | 'ink2'
+  bg?: 'black' | 'ink' | 'ink2' | 'paper'
   containerClassName?: string
 }
 
 const bgMap = {
-  black: 'bg-black/[0.84]',
-  ink: 'bg-ink/[0.92]',
-  ink2: 'bg-ink2/[0.92]',
+  black: 'bg-ink text-paper',
+  ink: 'bg-ink text-paper',
+  ink2: 'bg-ink2 text-paper',
+  paper: 'bg-paper text-ink',
 }
 
-export function Section({ children, id, className, bg = 'black', containerClassName }: SectionProps) {
+export function Section({ children, id, className, bg = 'ink', containerClassName }: SectionProps) {
   return (
-    <section id={id} className={cn('relative overflow-hidden py-28 sm:py-32 lg:py-40', bgMap[bg], className)}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.10] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/[0.018] to-transparent" />
+    <section id={id} className={cn('relative overflow-hidden py-24 sm:py-28 lg:py-32', bgMap[bg], className)}>
       <Container className={containerClassName}>{children}</Container>
     </section>
   )

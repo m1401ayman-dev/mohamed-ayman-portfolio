@@ -84,9 +84,9 @@ export function FeaturedProjects() {
           </div>
           <div className="absolute bottom-[7svh] left-[27vw] right-[2.5vw] top-[12svh] overflow-hidden">
             {items.map(({ project: p, ...item }, i) => (
-              <Link key={p.slug} data-layer href={`/projects/${p.slug}`} tabIndex={-1} data-cursor-label="View project" className="group absolute inset-0 block overflow-hidden">
+              <Link key={p.slug} data-layer href={`/projects/${p.slug}`} tabIndex={-1} data-cursor-label="View project" style={{ visibility: i === 0 ? 'visible' : 'hidden' }} className="group absolute inset-0 block overflow-hidden">
                 <div data-img className="absolute inset-x-0 -bottom-[4%] -top-[4%] will-change-transform">{i < mounted && <ProjectImage item={{ project: p, ...item }} sizes="71vw" quality={88} />}</div>
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_60%,rgba(15,30,43,.7))]" />
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_48%,rgba(15,30,43,.86)_82%,rgba(15,30,43,.94))]" />
                 <div className="absolute inset-x-6 bottom-4 overflow-hidden pb-1">
                   <div data-pcap className="flex items-end justify-between gap-6 text-paper">
                     <div>
@@ -110,7 +110,7 @@ export function FeaturedProjects() {
           {items.map(({ project: p, ...item }) => (
             <Link key={p.slug} data-mcard href={`/projects/${p.slug}`} className="group relative block aspect-[4/5] overflow-hidden sm:aspect-[16/11]">
               <ProjectImage item={{ project: p, ...item }} sizes="100vw" quality={85} portrait />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_46%,rgba(15,30,43,.86))]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_38%,rgba(15,30,43,.86)_72%,rgba(15,30,43,.94))]" />
               <div className="absolute inset-x-5 bottom-5">
                 <div className="text-[clamp(2.2rem,10vw,4.4rem)] font-semibold leading-[.92] tracking-[-.05em]">{p.shortName}</div>
                 <div className="mt-3 text-[1.02rem] font-medium">{item.metric}</div>

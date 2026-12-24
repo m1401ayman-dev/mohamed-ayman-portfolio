@@ -5,7 +5,7 @@ import { buildMetadata } from '@/lib/seo'
 export const metadata = buildMetadata({
   title: 'Contact',
   description:
-    'Reach out to discuss your HVAC design or BIM coordination project. Based in Cairo — available for projects in Egypt and the Gulf, remotely or on site.',
+    'Reach out to discuss your HVAC design or BIM coordination project. Based in Cairo — available for projects in Egypt and the Gulf, remotely or on site, and remotely in the USA.',
   path: '/contact',
 })
 
@@ -17,11 +17,18 @@ export default function ContactPage() {
           <div className="section-label mb-4">Contact</div>
           <h1 className="text-[clamp(3rem,7vw,7rem)] font-semibold leading-[.9] tracking-[-.065em] text-ink">Discuss a project.</h1>
           <p className="mt-7 max-w-[520px] text-[1rem] leading-8 text-ink/[.66]">
-            Available for HVAC BIM, coordination, shop-drawing and VRV engineering scopes in Egypt and the Gulf, remotely or on site.
+            Available for HVAC BIM, coordination, shop-drawing and VRV engineering scopes in Egypt and the Gulf, remotely or on site, and for US projects remotely.
           </p>
-          <a href={`mailto:${SITE.email}`} className="mt-8 inline-block text-[1rem] font-semibold text-ink underline decoration-resolved underline-offset-4">
-            {SITE.email}
-          </a>
+          <dl className="mt-8 space-y-5 text-[1rem]">
+            <div>
+              <dt className="text-[.82rem] text-ink/[.66]">WhatsApp</dt>
+              <dd className="mt-1"><a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="font-semibold text-ink underline decoration-resolved underline-offset-4">{SITE.phone}</a></dd>
+            </div>
+            <div>
+              <dt className="text-[.82rem] text-ink/[.66]">Email</dt>
+              <dd className="mt-1"><a href={`mailto:${SITE.email}`} className="font-semibold text-ink underline decoration-resolved underline-offset-4">{SITE.email}</a></dd>
+            </div>
+          </dl>
         </div>
         <ContactForm />
       </div>

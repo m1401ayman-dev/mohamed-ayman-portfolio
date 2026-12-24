@@ -741,7 +741,7 @@ export const PROJECTS: Project[] = [
       'Designed the complete VRV system from ground floor retail through to the upper roof outdoor unit yard — including riser planning, system zoning by floor and tenant type, and full refrigerant piping documentation.',
     challenges: [
       'Ground floor retail units with varied shop sizes needed flexible VRV zoning that wouldn\'t lock tenants into fixed capacities',
-      'Upper roof outdoor unit yard required careful layout for 20+ RXYTQ20U units without exceeding structural roof loading zones',
+      'Upper roof outdoor unit yard required careful layout for 111 RXYTQ20U units without exceeding structural roof loading zones',
       'Office floors (1st–4th) needed consistent system numbering across a complex multi-wing floor plan',
     ],
     solutions: [
@@ -755,14 +755,14 @@ export const PROJECTS: Project[] = [
       'Upper Roof Floor Plan — full outdoor unit yard layout with system labeling',
     ],
     stats: [
-      { value: '20+',     label: 'Outdoor Units (RXYTQ20U)' },
-      { value: 'M1',      label: 'Building Designation' },
+      { value: '111',     label: 'Outdoor Units on the Upper Roof (RXYTQ20U)' },
+      { value: '64',      label: 'VRV Systems' },
       { value: '1:100',   label: 'Drawing Scale @ A1' },
     ],
     scope: [
       { icon: '🛍️', title: 'Retail & F&B Zoning', description: 'Modular VRV branches per retail bay for flexible tenant fit-out.' },
       { icon: '🏢', title: 'Office Floor Systems', description: 'Consistent VRV system numbering across multi-wing office floors.' },
-      { icon: '🔼', title: 'Roof Outdoor Unit Yard', description: '20+ outdoor units clustered by riser proximity for efficient piping.' },
+      { icon: '🔼', title: 'Roof Outdoor Unit Yard', description: '111 outdoor units clustered by riser proximity for efficient piping.' },
     ],
     gallery: [
       { src: IMG('midlane', 'cover.jpg'),         caption: 'Midlane by Urbnlanes — Night Facade', category: 'render', size: 'lg' },

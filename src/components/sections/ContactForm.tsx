@@ -5,6 +5,7 @@ import { SITE } from '@/data/site'
 /**
  * With NEXT_PUBLIC_FORMSPREE_ID set (free form ID from formspree.io), the message is delivered directly.
  * Without it, the form falls back to opening the visitor's email app with a prepared message.
+ * The WhatsApp button works either way: it opens a chat with the same message already written.
  */
 const FORMSPREE_ID = process.env.NEXT_PUBLIC_FORMSPREE_ID
 
@@ -17,12 +18,31 @@ const label = 'mb-1.5 block text-[.82rem] font-semibold text-ink/[.75]'
 export function ContactForm() {
   const [status, setStatus] = useState<FormStatus>('idle')
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const form = e.currentTarget
+  const compose = (form: HTMLFormElement) => {
     const f = new FormData(form)
     const get = (k: string) => String(f.get(k) ?? '').trim()
     const name = [get('firstName'), get('lastName')].filter(Boolean).join(' ')
+    const body = [
+      `Name: ${name || '-'}`,
+      `Email: ${get('email') || '-'}`,
+      `Company / Project: ${get('company') || '-'}`,
+      '',
+      'Project details:',
+      get('message') || '-',
+    ].join('\n')
+    return { f, name, body }
+  }
+
+  const sendWhatsApp = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const form = e.currentTarget.form
+    if (!form || !form.reportValidity()) return
+    window.open(`${SITE.whatsapp}?text=${encodeURIComponent(compose(form).body)}`, '_blank', 'noopener,noreferrer')
+  }
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const { f, name, body } = compose(form)
 
     if (FORMSPREE_ID) {
       setStatus('sending')
@@ -41,14 +61,6 @@ export function ContactForm() {
       return
     }
 
-    const body = [
-      `Name: ${name || '-'}`,
-      `Email: ${get('email') || '-'}`,
-      `Company / Project: ${get('company') || '-'}`,
-      '',
-      'Project details:',
-      get('message') || '-',
-    ].join('\n')
     window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`Project enquiry from ${name || 'website visitor'}`)}&body=${encodeURIComponent(body)}`
     setStatus('prepared')
   }
@@ -81,7 +93,10 @@ export function ContactForm() {
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button type="submit" className="ink-button" disabled={status === 'sending'}>
-          {FORMSPREE_ID ? (status === 'sending' ? 'Sending…' : 'Send message') : 'Open email app'}
+          {FORMSPREE_ID ? (status === 'sending' ? 'Sending…' : 'Send message') : 'Send by email'}
+        </button>
+        <button type="button" onClick={sendWhatsApp} className="rounded-md border border-ink/[.20] px-5 py-3 text-[.9rem] font-semibold text-ink transition-colors hover:border-ink/[.45]">
+          Send on WhatsApp
         </button>
         <p role="status" aria-live="polite" className="text-[.82rem] text-ink/[.66]">
           {status === 'sent' && 'Thanks — your message was sent. I will reply by email.'}

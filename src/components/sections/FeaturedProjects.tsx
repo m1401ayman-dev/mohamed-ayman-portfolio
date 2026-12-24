@@ -9,41 +9,43 @@ import { Arrow } from '@/components/ui/Arrow'
 import { useNearViewport } from '@/lib/useNearViewport'
 import type { Project } from '@/types/project'
 
-// Capital Med and Al-Demerdash already have scenes. Covers here are large enough to carry a giant image
-// (Helio Square and Technology University covers are under 300 px wide and stay on /projects). See PROJECT_ASSET_AUDIT.md.
-const SLUGS = ['5th-square-lake', 'midlane', 'tmg-sales-center', 'sana-business-park', 'r5-new-capital']
-// Per-image crop fixes: a better source (Midlane), a focal point, and a bottom crop that removes a watermark strip.
-const IMAGE: Record<string, { src?: string; pos?: string; mpos?: string; bottomCrop?: number }> = {
-  midlane: { src: '/images/projects/midlane/render-2.jpg', pos: '50% 16%', mpos: '50% 20%' },
-  '5th-square-lake': { pos: '50% 34%', mpos: '46% 40%', bottomCrop: 20 },
-  'tmg-sales-center': { pos: '50% 60%', mpos: '58% 60%' },
-  'sana-business-park': { mpos: '22% 50%' },
-  'r5-new-capital': { mpos: '58% 50%' },
-}
+// Capital Med and Al-Demerdash already have scenes above. These five lead with Mohamed's own drawings and models
+// (never the architect's renders), each with one figure from its project files.
+const FEATURED: { slug: string; image: string; alt: string; metric: string }[] = [
+  { slug: 'rsg-turtle-bay-school', image: 'rsg', alt: 'Mechanical model of the school: ducts, chilled water, drainage and fire protection piping', metric: '588 MEP sheets revised at LOD 500' },
+  { slug: 'qatar-residential-mep-shop-drawings', image: 'qatar', alt: 'Basement car park exhaust shop drawing', metric: '279 shop drawing sheets across 8 MEP trades' },
+  { slug: 'skh-office-hq-riyadh', image: 'riyadh', alt: 'Duct layout for the open hall and offices', metric: 'About 40 ducted split units and 217 sprinklers' },
+  { slug: 'abu-dhabi-private-palace-hvac', image: 'palace', alt: 'First-floor air-conditioning shop drawing around the central atrium', metric: 'Two floors of AC shop drawings, revision 02' },
+  { slug: 'midlane', image: 'midlane', alt: 'Fourth-floor VRV plan: refrigerant piping and indoor units', metric: '64 VRV systems, 111 outdoor units' },
+]
+type FeaturedItem = { project: Project; image: string; alt: string; metric: string }
 const metaLine = (p: Project) => `${CATEGORY_LABELS[p.category]} · ${p.meta.location} · ${p.meta.year}`
 
-function ProjectImage({ project, sizes, quality }: { project: Project; sizes: string; quality: number }) {
-  const fix = IMAGE[project.slug] ?? {}
+function ProjectImage({ item, sizes, quality, portrait = false }: { item: FeaturedItem; sizes: string; quality: number; portrait?: boolean }) {
+  const src = `/images/projects-home/${item.image}`
+  const motion = 'object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.025]'
+  if (!portrait) return <Image src={`${src}.webp`} alt={item.alt} fill sizes={sizes} quality={quality} className={motion} />
+  // Phones get a 4:5 crop of the drawing; from sm up the card is landscape.
   return (
-    <div className="absolute inset-x-0 top-0" style={{ height: `${100 + (fix.bottomCrop ?? 0)}%` }}>
-      <Image
-        src={fix.src ?? project.cover} alt={project.name} fill sizes={sizes} quality={quality}
-        className="object-cover transition-transform duration-[900ms] ease-out [object-position:var(--pm)] group-hover:scale-[1.025] sm:[object-position:var(--pd)]"
-        style={{ ['--pd' as string]: fix.pos ?? '50% 50%', ['--pm' as string]: fix.mpos ?? fix.pos ?? '50% 50%' }}
-      />
-    </div>
+    <>
+      <Image src={`${src}-m.webp`} alt={item.alt} fill sizes={sizes} quality={quality} className={`${motion} sm:hidden`} />
+      <Image src={`${src}.webp`} alt="" fill sizes={sizes} quality={quality} className={`${motion} hidden sm:block`} />
+    </>
   )
 }
 
 /**
- * Selected projects as photography: one giant image, names down the side. Scroll only SELECTS the active project
+ * Selected projects: one giant drawing or model view, names down the side. Scroll only SELECTS the active project
  * (and snaps to it); each change is a timed transition of about 0.65 s:
  *   old image: moves back (scale 1 to .97, dimmer, a little sideways); new image: enters from depth (scale 1.04 to 1),
  *   a clip reveal with a small horizontal move; the title changes with masked vertical motion (old up and out, new up and in).
  * Inside a hold the picture drifts by at most +-3%.
  */
 export function FeaturedProjects() {
-  const projects = SLUGS.map((s) => getProjectBySlug(s)).filter((p): p is Project => Boolean(p))
+  const items = FEATURED.flatMap(({ slug, ...rest }): FeaturedItem[] => {
+    const project = getProjectBySlug(slug)
+    return project ? [{ project, ...rest }] : []
+  })
   const [root, near] = useNearViewport<HTMLElement>()
   // Only the active image and the next one are mounted on desktop; the others load when they are about to be needed.
   const [mounted, setMounted] = useState(2)
@@ -73,7 +75,7 @@ export function FeaturedProjects() {
           <div className="absolute bottom-[7svh] left-[3vw] z-10 w-[22vw] pl-4">
             <div className="absolute bottom-0 left-0 top-0 w-px bg-paper/[.14]"><div data-pline className="h-full w-px bg-resolved" /></div>
             <ol className="space-y-1">
-              {projects.map((p) => (
+              {items.map(({ project: p }) => (
                 <li key={p.slug} data-pname className="text-[clamp(1.5rem,2.5vw,3.2rem)] font-semibold leading-[1.08] tracking-[-.04em]">
                   <Link href={`/projects/${p.slug}`} data-cursor-label="View project" className="block">{p.shortName}</Link>
                 </li>
@@ -81,15 +83,16 @@ export function FeaturedProjects() {
             </ol>
           </div>
           <div className="absolute bottom-[7svh] left-[27vw] right-[2.5vw] top-[12svh] overflow-hidden">
-            {projects.map((p, i) => (
+            {items.map(({ project: p, ...item }, i) => (
               <Link key={p.slug} data-layer href={`/projects/${p.slug}`} tabIndex={-1} data-cursor-label="View project" className="group absolute inset-0 block overflow-hidden">
-                <div data-img className="absolute inset-x-0 -bottom-[4%] -top-[4%] will-change-transform">{i < mounted && <ProjectImage project={p} sizes="71vw" quality={88} />}</div>
+                <div data-img className="absolute inset-x-0 -bottom-[4%] -top-[4%] will-change-transform">{i < mounted && <ProjectImage item={{ project: p, ...item }} sizes="71vw" quality={88} />}</div>
                 <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_60%,rgba(15,30,43,.7))]" />
                 <div className="absolute inset-x-6 bottom-4 overflow-hidden pb-1">
                   <div data-pcap className="flex items-end justify-between gap-6 text-paper">
                     <div>
                       <div className="text-[clamp(1.9rem,3.2vw,3.8rem)] font-semibold leading-[1.02] tracking-[-.045em]">{p.shortName}</div>
-                      <div className="mt-1.5 text-[.98rem] text-paper/[.86]">{metaLine(p)}</div>
+                      <div className="mt-2 text-[1.12rem] font-medium">{item.metric}</div>
+                      <div className="mt-1 text-[.98rem] text-paper/[.86]">{metaLine(p)}</div>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-2 pb-1 font-semibold">View project <Arrow /></span>
                   </div>
@@ -104,13 +107,14 @@ export function FeaturedProjects() {
       <div className="block px-5 py-20 sm:px-8 lg:motion-safe:hidden">
         <h2 className="mb-8 text-[.95rem] font-normal text-paper/[.7]">Selected work</h2>
         <div className="space-y-10">
-          {projects.map((p) => (
+          {items.map(({ project: p, ...item }) => (
             <Link key={p.slug} data-mcard href={`/projects/${p.slug}`} className="group relative block aspect-[4/5] overflow-hidden sm:aspect-[16/11]">
-              <ProjectImage project={p} sizes="100vw" quality={85} />
+              <ProjectImage item={{ project: p, ...item }} sizes="100vw" quality={85} portrait />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,30,43,0)_46%,rgba(15,30,43,.86))]" />
               <div className="absolute inset-x-5 bottom-5">
                 <div className="text-[clamp(2.2rem,10vw,4.4rem)] font-semibold leading-[.92] tracking-[-.05em]">{p.shortName}</div>
-                <div className="mt-2 text-[.9rem] text-paper/[.82]">{metaLine(p)}</div>
+                <div className="mt-3 text-[1.02rem] font-medium">{item.metric}</div>
+                <div className="mt-1 text-[.9rem] text-paper/[.82]">{metaLine(p)}</div>
               </div>
             </Link>
           ))}

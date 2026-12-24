@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FOOTER_LINKS } from '@/data/site'
+import { FOOTER_LINKS, SITE } from '@/data/site'
 import { MarkShape } from '@/components/ui/Brand'
 import { FooterName } from '@/components/layout/FooterName'
 
@@ -11,6 +11,7 @@ export function Footer() {
         <MarkShape className="h-11 w-auto text-paper" />
         <nav className="flex flex-wrap justify-end gap-x-6 gap-y-2 text-[.9rem] text-paper/[.72]" aria-label="Footer navigation">
           {FOOTER_LINKS.map((link) => <Link key={link.href} href={link.href} className="hover:text-paper">{link.label}</Link>)}
+          <a href={SITE.business.url} target="_blank" rel="noreferrer" className="hover:text-paper">{SITE.business.name}</a>
         </nav>
       </div>
       <FooterName />

@@ -8,6 +8,8 @@ export const SITE = {
   phone: '+20 115 237 2983',
   whatsapp: 'https://wa.me/201152372983',
   location: 'Cairo, Egypt',
+  /** Mohamed's business site: services and quotes. This site is about him as an engineer. */
+  business: { name: 'MAE Engineering', url: 'https://maeengineers.com' },
   cv: {
     onePage: '/files/Mohamed_Ayman_CV_2026.pdf',
     full: '/files/Mohamed_Ayman_CV_2026.pdf',
@@ -62,6 +64,7 @@ export const EXPERIENCE = [
     years: '2022 – Present',
     role: 'Founder & MEP BIM Consultant',
     company: 'MAE Engineering (freelance) · Remote',
+    url: 'https://maeengineers.com',
     desc: 'Overflow design and BIM capacity for contractors and BIM firms in Egypt, the GCC and the USA. LOD 500 as-built MEP models for a school campus in Saudi Arabia (588 sheets), hospital MEP coordination in Cairo (1,000+ clashes closed), full MEP design for an office HQ in Riyadh, MEP shop drawings for residential buildings in Qatar, HVAC shop drawings for a private palace in Abu Dhabi, and HVAC design with HAP for US architects and ACCA Manual J / S / D for US homeowners.',
   },
   {

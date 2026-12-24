@@ -28,6 +28,10 @@ export default function ContactPage() {
               <dt className="text-[.82rem] text-ink/[.66]">Email</dt>
               <dd className="mt-1"><a href={`mailto:${SITE.email}`} className="font-semibold text-ink underline decoration-resolved underline-offset-4">{SITE.email}</a></dd>
             </div>
+            <div>
+              <dt className="text-[.82rem] text-ink/[.66]">Need a quote for a package?</dt>
+              <dd className="mt-1"><a href={SITE.business.url} target="_blank" rel="noreferrer" className="font-semibold text-ink underline decoration-resolved underline-offset-4">{SITE.business.name}</a></dd>
+            </div>
           </dl>
         </div>
         <ContactForm />

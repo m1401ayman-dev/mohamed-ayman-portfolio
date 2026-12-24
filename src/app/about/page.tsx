@@ -59,6 +59,7 @@ function Timeline() {
               <div>
                 <div className="text-[1.1rem] font-semibold text-ink">{exp.role}</div>
                 <div className="mt-1 text-[.9rem] text-ink/[.66]">{exp.company}</div>
+                {'url' in exp && <a href={exp.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[.9rem] font-semibold text-ink underline decoration-resolved underline-offset-4">{exp.url.replace('https://', '')}</a>}
                 <p className="mt-3 max-w-[720px] text-[.9rem] leading-7 text-ink/[.66]">{exp.desc}</p>
               </div>
             </div>
